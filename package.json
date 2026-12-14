@@ -1,0 +1,19 @@
+{
+  "name": "qboundary",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An interactive two-qubit variational quantum classifier laboratory for Quantum-Learn-A-Thon.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test quantum.test.js",
+    "demo": "node scripts/record-demo.mjs"
+  },
+  "keywords": ["quantum-computing", "vqc", "education", "visualization"],
+  "author": "Team quant",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/mcp": "^0.0.87",
+    "playwright": "^1.66.0"
+  }
+}

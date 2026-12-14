@@ -1,0 +1,19 @@
+node_modules/
+.agents/
+.DS_Store
+
+# Test and coverage output
+test-results/
+playwright-report/
+blob-report/
+coverage/
+.nyc_output/
+
+# Intermediate recording assets
+media/raw*
+media/narration.wav
+media/*.log
+skills-lock.json
+
+# Keep the final narrated deliverable tracked.
+!media/qboundary-demo.mp4
