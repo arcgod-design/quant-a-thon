@@ -1,79 +1,122 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="QBoundary is an interactive, statevector-backed variational quantum classifier laboratory. Compare quantum and classical decision boundaries, train live, and inspect loss landscapes and barren plateaus.">
+  <meta name="description" content="QBoundary is a free quantum machine learning workbench: train VQCs, import CSV data, inspect Bloch vectors, benchmark against classical models, and export Qiskit notebooks.">
   <meta name="theme-color" content="#101311">
-  <title>QBoundary — See a quantum model learn</title>
+  <title>QBoundary — Quantum ML Workbench</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('qboundary-theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark')}catch(e){}</script>
   <link rel="stylesheet" href="styles.css">
   <script defer src="qboundary.bundle.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#lab">Skip to the laboratory</a>
+  <a class="skip-link" href="#lab">Skip to the workbench</a>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="QBoundary home"><span class="brand-mark">Q</span>QBoundary</a>
-    <nav aria-label="Main navigation">
-      <a href="#lab">Decision lab</a><a href="#landscape">Loss landscape</a><a href="#plateau">Barren plateaus</a><a href="#method">Method</a>
-    </nav>
-    <span class="engine-status"><i></i> STATEVECTOR / LOCAL</span>
+    <a class="brand" href="#top"><span class="brand-mark">Q</span>QBoundary <span class="version">2.0</span></a>
+    <nav aria-label="Main navigation"><a href="#learn">Learn</a><a href="#lab">Workbench</a><a href="#state">State lab</a><a href="#benchmark">Benchmarks</a><a href="#trainability">Trainability</a></nav>
+    <div class="header-actions"><button id="themeBtn" class="text-control" type="button" aria-pressed="false">Light mode</button><a class="repo-link" href="https://github.com/arcgod-design/quant-a-thon">GitHub ↗</a></div>
   </header>
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">QUANTUM-LEARN-A-THON · TRACK 01</p>
-        <h1 id="hero-title">See the boundary.<br>Understand the circuit.</h1>
-        <p class="hero-subtitle">Train a real two-qubit variational circuit. Compare its nonlinear boundary with classical logistic regression.</p>
-        <div class="hero-actions"><a class="button primary" href="#lab">Run the experiment <span>↘</span></a><a class="button secondary" href="media/qboundary-demo.mp4">Watch 3-min demo</a></div>
+        <h1 id="hero-title">Learn quantum ML<br>by doing it.</h1>
+        <p class="hero-subtitle">Train circuits, inspect quantum states, compare classical baselines, and export reproducible Qiskit notebooks. Everything runs in your browser.</p>
+        <div class="hero-actions"><a class="button primary" href="#learn">Start guided lab</a><a class="button secondary" href="#lab">Open workbench</a></div>
+        <a class="video-link" href="media/qboundary-demo.mp4">Watch the updated video tour ↗</a>
       </div>
       <div class="hero-visual" aria-label="Live quantum decision field">
-        <div class="visual-topline"><span>LIVE FEATURE MAP</span><span>02 QUBITS</span></div>
+        <div class="visual-topline"><span>LIVE QUANTUM FEATURE MAP</span><span>STATEVECTOR / 02 QUBITS</span></div>
         <canvas id="heroCanvas" height="360"></canvas>
-        <div class="hero-readout"><div><span>MEASURED EXPECTATION</span><strong id="heroExpectation">+1.000</strong></div><div><span>Observable</span><strong>⟨Z₀⟩</strong></div></div>
+        <div class="hero-readout"><div><span>PROBE EXPECTATION</span><strong id="heroExpectation">+1.000</strong></div><div><span>LOCAL COMPUTATION</span><strong>⟨Z₀⟩</strong></div></div>
+      </div>
+    </section>
+
+    <section id="learn" class="section learn-section" aria-labelledby="learn-title">
+      <div class="section-heading"><h2 id="learn-title">Four labs. One mental model.</h2><p>A classroom-ready path from linear classification to quantum trainability. Progress is saved only in this browser.</p></div>
+      <div class="lesson-shell">
+        <div class="lesson-tabs" role="tablist" aria-label="Guided lessons">
+          <button class="lesson-tab" id="lesson-tab-0" role="tab" aria-selected="true" aria-controls="lessonPanel" data-lesson="0"><span>01</span><strong>Why lines fail</strong><small>Linear limits · 5 min</small></button>
+          <button class="lesson-tab" id="lesson-tab-1" role="tab" aria-selected="false" aria-controls="lessonPanel" data-lesson="1" tabindex="-1"><span>02</span><strong>Feature maps</strong><small>Encoding & depth · 7 min</small></button>
+          <button class="lesson-tab" id="lesson-tab-2" role="tab" aria-selected="false" aria-controls="lessonPanel" data-lesson="2" tabindex="-1"><span>03</span><strong>Inside the state</strong><small>Bloch & amplitudes · 6 min</small></button>
+          <button class="lesson-tab" id="lesson-tab-3" role="tab" aria-selected="false" aria-controls="lessonPanel" data-lesson="3" tabindex="-1"><span>04</span><strong>When learning stalls</strong><small>Optimization · 7 min</small></button>
+        </div>
+        <div id="lessonPanel" class="lesson-panel" role="tabpanel" aria-labelledby="lesson-tab-0" tabindex="0">
+          <div class="lesson-copy"><span id="lessonOutcome" class="lesson-outcome"></span><h3 id="lessonTitle"></h3><p id="lessonBody"></p><div class="lesson-task"><strong>Your task</strong><p id="lessonTask"></p></div></div>
+          <div class="lesson-actions"><button id="lessonTryBtn" class="button primary" type="button">Try this lab</button><button id="lessonCompleteBtn" class="button secondary" type="button">Mark complete</button></div>
+          <div class="lesson-progress"><label for="lessonProgress">Course progress <span id="lessonProgressText">0 / 4</span></label><progress id="lessonProgress" max="4" value="0">0 of 4</progress></div>
+        </div>
       </div>
     </section>
 
     <section id="lab" class="section lab-section" aria-labelledby="lab-title">
-      <div class="section-heading"><span class="section-number">01 / DECISION LAB</span><h2 id="lab-title">One dataset. Two ways to draw a line.</h2><p>Both models train on the same 48 points. The remaining 24 points stay unseen for testing.</p></div>
+      <div class="section-heading"><h2 id="lab-title">Your data. Three models. No black box.</h2><p>Train the VQC and linear model live. The RBF kernel model is a nonlinear classical control fitted on the same training split.</p></div>
+      <div class="workbench-toolbar" aria-label="Data and export actions">
+        <div class="toolbar-group"><button id="importBtn" class="toolbar-button" type="button">Import CSV</button><input id="csvInput" type="file" accept=".csv,text/csv" hidden><button id="shareBtn" class="toolbar-button" type="button">Copy share link</button></div>
+        <div class="toolbar-group"><button id="exportJsonBtn" class="toolbar-button" type="button">Export experiment</button><button id="notebookBtn" class="toolbar-button emphasis" type="button">Download Qiskit notebook</button></div>
+        <details class="csv-help"><summary>CSV format</summary><p>Use headers <code>x1,x2,y</code> or three headerless columns. Labels must be 0 or 1; each class needs at least four points. Maximum 300 rows. Features are normalized locally; nothing is uploaded.</p></details>
+      </div>
+      <p id="dataError" class="inline-message error" role="alert" hidden></p><p id="actionStatus" class="inline-message" role="status" hidden></p>
       <div class="lab-shell">
         <aside class="controls" aria-label="Experiment controls">
-          <div class="control-group"><label for="dataset">Dataset</label><select id="dataset"><option value="moons">Two moons</option><option value="circles">Concentric circles</option><option value="xor">XOR quadrants</option></select></div>
+          <div class="control-group"><label for="dataset">Dataset</label><select id="dataset"><option value="moons">Two moons</option><option value="circles">Concentric circles</option><option value="xor">XOR quadrants</option></select><p id="datasetMeta" class="control-note">48 train / 24 held-out points</p></div>
+          <div class="control-pair"><div class="control-group"><label for="seed">VQC seed</label><input id="seed" type="number" min="1" max="999" step="1" value="7"></div><div class="control-group"><label for="epochTarget">Epochs</label><select id="epochTarget"><option value="60">60</option><option value="120">120</option><option value="200">200</option></select></div></div>
           <div class="control-group"><div class="label-row"><label for="depth">Circuit depth</label><output id="depthValue" for="depth">2 layers</output></div><input id="depth" type="range" min="1" max="4" step="1" value="2"><div class="range-labels"><span>Shallow</span><span>Expressive</span></div></div>
-          <div class="control-group"><div class="label-row"><label for="encoding">Encoding scale</label><output id="encodingValue" for="encoding">1.0×</output></div><input id="encoding" type="range" min="0.5" max="3" step="0.1" value="1"><div class="range-labels"><span>Compressed</span><span>Expanded</span></div></div>
+          <div class="control-group"><div class="label-row"><label for="encoding">Encoding scale</label><output id="encodingValue" for="encoding">1.0×</output></div><input id="encoding" type="range" min="0.5" max="3" step="0.1" value="1"></div>
           <div class="control-group"><div class="label-row"><label for="learningRate">Learning rate</label><output id="learningRateValue" for="learningRate">0.15</output></div><input id="learningRate" type="range" min="0.02" max="0.5" step="0.01" value="0.15"></div>
-          <div class="control-buttons"><button id="trainBtn" class="button primary" type="button">Start training</button><button id="resetBtn" class="icon-button" type="button" aria-label="Reset experiment" title="Reset experiment">↺</button></div>
+          <div class="control-group"><div class="label-row"><label for="rbfGamma">RBF gamma</label><output id="rbfGammaValue" for="rbfGamma">2.0</output></div><input id="rbfGamma" type="range" min="0.2" max="8" step="0.2" value="2"></div>
+          <div class="control-buttons"><button id="trainBtn" class="button primary" type="button">Start training</button><button id="resetBtn" class="icon-button" type="button" aria-label="Reset experiment" title="Reset experiment">Reset</button></div>
           <p id="runStatus" class="run-status" role="status">Ready · 60 epochs available</p>
           <div class="circuit-wrap"><div class="mini-heading">LIVE ANSATZ</div><svg id="circuit" viewBox="0 0 660 122" role="img" aria-label="Two-qubit data re-uploading variational circuit"></svg></div>
         </aside>
-
         <div class="experiment">
           <div class="plot-grid">
-            <figure class="plot-card"><figcaption><div><span class="model-tag">CLASSICAL</span><h3>Logistic regression</h3></div><div class="accuracy"><strong id="classicalAccuracy">—</strong><span>test accuracy</span></div></figcaption><canvas id="classicalPlot" height="330" aria-label="Classical linear decision boundary"></canvas><p>Raw x₁, x₂ inputs · one linear boundary</p></figure>
-            <figure class="plot-card quantum-card"><figcaption><div><span class="model-tag">QUANTUM</span><h3>Variational circuit</h3></div><div class="accuracy"><strong id="quantumAccuracy">—</strong><span>test accuracy</span></div></figcaption><canvas id="quantumPlot" height="330" aria-label="Quantum nonlinear decision boundary"></canvas><p>Re-uploaded features · entangling ansatz · ⟨Z₀⟩ readout</p></figure>
+            <figure class="plot-card"><figcaption><div><span class="model-tag">CLASSICAL / LINEAR</span><h3>Logistic regression</h3></div><div class="accuracy"><strong id="classicalAccuracy">—</strong><span>test accuracy</span></div></figcaption><canvas id="classicalPlot" height="300" aria-label="Classical linear decision boundary"></canvas><p>Raw features · gradient descent · one straight boundary</p></figure>
+            <figure class="plot-card"><figcaption><div><span class="model-tag">CLASSICAL / NONLINEAR</span><h3>RBF kernel ridge</h3></div><div class="accuracy"><strong id="rbfAccuracy">—</strong><span>test accuracy</span></div></figcaption><canvas id="rbfPlot" height="300" aria-label="Nonlinear classical RBF decision boundary"></canvas><p>RBF features · closed-form fit · serious classical control</p></figure>
+            <figure class="plot-card quantum-card"><figcaption><div><span class="model-tag">QUANTUM / VQC</span><h3>Variational circuit</h3></div><div class="accuracy"><strong id="quantumAccuracy">—</strong><span>test accuracy</span></div></figcaption><canvas id="quantumPlot" height="300" tabindex="0" role="img" aria-label="Quantum decision boundary. Click or use arrow keys to inspect the quantum state at a coordinate."></canvas><p>Click the field to probe a state · ⟨Z₀⟩ readout</p></figure>
           </div>
           <div class="training-panel"><div class="training-meta"><div><span>EPOCH</span><strong id="epochValue">00 / 60</strong></div><div><span>QUANTUM TRAIN LOSS</span><strong id="lossValue">—</strong></div><div class="legend"><span><i class="train-dot"></i>Training</span><span><i class="test-dot"></i>Held-out test</span></div></div><canvas id="lossChart" height="130" aria-label="Live quantum training loss curve"></canvas></div>
         </div>
       </div>
     </section>
 
+    <section id="state" class="section state-section" aria-labelledby="state-title">
+      <div class="section-heading"><h2 id="state-title">See the state, not just the score.</h2><p>Probe any coordinate to inspect the final two-qubit statevector, reduced Bloch vectors, measurement probabilities, and entanglement-related purity.</p></div>
+      <div class="probe-toolbar"><form id="probeForm"><label for="probeX">x₁ <input id="probeX" type="number" min="-1.5" max="1.5" step="0.1" value="0"></label><label for="probeY">x₂ <input id="probeY" type="number" min="-1.5" max="1.5" step="0.1" value="0"></label><button class="toolbar-button" type="submit">Probe coordinate</button></form><div class="probe-result"><span>PREDICTED <strong id="probeClass">—</strong></span><span>⟨Z₀⟩ <strong id="probeExpectation">—</strong></span></div></div>
+      <div class="state-grid">
+        <figure class="bloch-card"><figcaption><h3>Qubit 0 · reduced state</h3><output id="bloch0Coords">—</output></figcaption><canvas id="bloch0" height="310" aria-label="Bloch sphere for reduced qubit zero state"></canvas><p>Purity <strong id="purity0">—</strong> · measurement qubit</p></figure>
+        <figure class="bloch-card"><figcaption><h3>Qubit 1 · reduced state</h3><output id="bloch1Coords">—</output></figcaption><canvas id="bloch1" height="310" aria-label="Bloch sphere for reduced qubit one state"></canvas><p>Purity <strong id="purity1">—</strong> · shorter vectors indicate mixed reduced states</p></figure>
+        <figure class="amplitude-card"><figcaption><h3>Joint state amplitudes</h3><span>Σp = 1</span></figcaption><div class="table-wrap"><table><thead><tr><th>Basis</th><th>Probability</th><th>Phase</th></tr></thead><tbody id="amplitudeList"></tbody></table></div><p>Basis order: |00⟩, |01⟩, |10⟩, |11⟩. Qubit 0 is the least-significant bit.</p></figure>
+      </div>
+      <p class="educational-note"><strong>What to notice:</strong> a product state has two unit-length Bloch vectors. Entanglement can make each reduced state mixed even while the joint two-qubit state remains pure.</p>
+    </section>
+
+    <section id="benchmark" class="section benchmark-section" aria-labelledby="benchmark-title">
+      <div class="section-heading"><h2 id="benchmark-title">One lucky seed is not a result.</h2><p>Repeat VQC training across initialization seeds on the same split. Report a distribution, not the most flattering run.</p></div>
+      <div class="benchmark-controls"><label for="benchmarkCount">Initialization seeds <select id="benchmarkCount"><option value="10">10 runs</option><option value="25">25 runs</option><option value="50">50 runs</option></select></label><button id="benchmarkBtn" class="button primary" type="button">Run 10-seed benchmark</button><button id="benchmarkExportBtn" class="toolbar-button" type="button" hidden>Export runs CSV</button><span id="benchmarkStatus" role="status">Same data, depth, encoding, learning rate, and epoch budget.</span></div>
+      <div class="benchmark-grid"><figure class="benchmark-figure"><canvas id="benchmarkChart" height="330" aria-label="Held-out accuracy across VQC initialization seeds"></canvas><figcaption><span><i class="key vqc"></i>VQC seeds / mean</span><span><i class="key linear"></i>Linear</span><span><i class="key rbf"></i>RBF</span></figcaption></figure><div class="benchmark-summary"><div><span>VQC TEST ACCURACY</span><strong id="benchmarkVqc">—</strong><small>mean ± population std</small></div><dl><div><dt>VQC final train loss</dt><dd id="benchmarkLoss">—</dd></div><div><dt>Linear test accuracy</dt><dd id="benchmarkLinear">—</dd></div><div><dt>RBF test accuracy</dt><dd id="benchmarkRbf">—</dd></div></dl><p id="benchmarkInterpretation">Run the experiment before drawing conclusions. A nonlinear classical baseline may outperform this small VQC.</p></div></div>
+    </section>
+
     <section id="landscape" class="section landscape-section" aria-labelledby="landscape-title">
-      <div class="section-heading"><span class="section-number">02 / OPTIMIZATION</span><h2 id="landscape-title">A minimum is a place, not a promise.</h2><p>A two-parameter slice through the current VQC loss surface. Every pixel is a full evaluation on the training set.</p></div>
+      <div class="section-heading"><h2 id="landscape-title">A minimum is a place, not a promise.</h2><p>A two-parameter slice through the current VQC loss surface. Every pixel is a full evaluation on the training set.</p></div>
       <div class="landscape-grid"><div class="landscape-copy"><dl><div><dt>Horizontal axis</dt><dd>θ₁ / first RY rotation</dd></div><div><dt>Vertical axis</dt><dd>θ₂ / first RZ rotation</dd></div><div><dt>Marked point</dt><dd>Current trainable parameters</dd></div></dl><p>Change depth or encoding, train for a few epochs, then sample again. The other parameters remain fixed at their current values.</p><button id="landscapeBtn" class="button secondary" type="button">Resample current surface</button></div><figure class="landscape-figure"><canvas id="landscapeCanvas" height="420" aria-label="VQC loss landscape for two parameters"></canvas><figcaption><span><i class="current-key"></i>Current θ</span><span><i class="minimum-key"></i>Grid minimum</span><span id="landscapeRange">MSE · −π to +π</span></figcaption></figure></div>
     </section>
 
-    <section id="plateau" class="section plateau-section" aria-labelledby="plateau-title">
-      <div class="section-heading"><span class="section-number">03 / TRAINABILITY</span><h2 id="plateau-title">When gradients disappear, learning stops.</h2><p>Random global circuits reveal the barren-plateau scaling problem. This is a separate experiment from the two-qubit classifier.</p></div>
-      <div class="plateau-grid"><figure class="plateau-figure"><canvas id="plateauChart" height="350" aria-label="Measured gradient variance by qubit count"></canvas><figcaption>Logarithmic variance axis · local ⟨Z₀⟩ cost</figcaption></figure><div class="plateau-copy"><span class="big-label">MONTE CARLO / 16 SAMPLES</span><h3>More qubits.<br>Weaker learning signal.</h3><p>We sample depth-8 random RY–RZ circuits with an entangling ring, then use the parameter-shift rule on one randomly selected parameter per circuit.</p><div class="plateau-result"><span>Measured variance ratio · 2 → 8 qubits</span><strong id="plateauRatio">—</strong></div><p class="fine-print">Finite samples are noisy. This illustrates a scaling trend; it does not prove that every variational circuit has a barren plateau.</p><button id="plateauBtn" class="text-button" type="button">Recompute the 64 statevector evaluations ↗</button></div></div>
+    <section id="trainability" class="section plateau-section" aria-labelledby="plateau-title">
+      <div class="section-heading"><h2 id="plateau-title">When gradients disappear, learning stops.</h2><p>Explore random global circuits with configurable depth and sample count. This is separate from the two-qubit classifier.</p></div>
+      <div class="plateau-controls"><div class="control-group"><div class="label-row"><label for="plateauDepth">Circuit depth</label><output id="plateauDepthValue" for="plateauDepth">8</output></div><input id="plateauDepth" type="range" min="2" max="12" step="2" value="8"></div><label for="plateauSamples">Samples per qubit count <select id="plateauSamples"><option value="16">16</option><option value="32">32</option><option value="64">64</option></select></label><button id="plateauBtn" class="toolbar-button" type="button">New random sample</button></div>
+      <div class="plateau-grid"><figure class="plateau-figure"><canvas id="plateauChart" height="350" aria-label="Measured gradient variance by qubit count with standard error"></canvas><figcaption id="plateauCaption">Log variance ± standard error · local ⟨Z₀⟩ cost</figcaption></figure><div class="plateau-copy"><span id="plateauStudyLabel" class="big-label">MONTE CARLO / 16 SAMPLES</span><h3>More qubits.<br>Weaker learning signal.</h3><p>Each random RY–RZ circuit uses an entangling ring. Parameter shift measures one randomly selected parameter per circuit.</p><div class="plateau-result"><span>Measured variance ratio · 2 → 8 qubits</span><strong id="plateauRatio">—</strong></div><p class="fine-print">Finite samples are noisy and error bars are not confidence guarantees. This illustrates a trend; it does not prove every VQC has a barren plateau.</p></div></div>
     </section>
 
     <section id="method" class="section method-section" aria-labelledby="method-title">
-      <div class="section-heading"><span class="section-number">04 / UNDER THE HOOD</span><h2 id="method-title">Small enough to inspect. Real enough to trust.</h2></div>
-      <div class="method-grid"><div class="equation"><span>MODEL</span><p>|ψ(x, θ)⟩ = U(x, θ)<sub>L</sub> ··· U(x, θ)<sub>1</sub> |00⟩</p><p>ŷ = sign ⟨ψ(x, θ)| Z₀ |ψ(x, θ)⟩</p></div><ol class="method-steps"><li><span>01</span><div><h3>Encode</h3><p>RY gates upload x₁ and x₂. An x₁x₂ RZ term introduces nonlinear feature interactions.</p></div></li><li><span>02</span><div><h3>Entangle & optimize</h3><p>Trainable rotations and ring CNOTs build the ansatz. Exact parameter-shift gradients update every θ.</p></div></li><li><span>03</span><div><h3>Measure honestly</h3><p>MSE guides training. Accuracy is reported only on the held-out 24-point test set.</p></div></li></ol><div class="limits"><h3>Reality check</h3><p>This is a noiseless, browser-based statevector simulator, not a claim of quantum advantage. Two qubits cannot establish speedup over classical ML.</p><p>The value here is transparency: the circuit, objective, splits, gradients, and limitations are all visible.</p><a href="https://github.com/arcgod-design/quant-a-thon">Inspect the source on GitHub ↗</a></div></div>
+      <div class="section-heading"><h2 id="method-title">Built to inspect, extend, and teach.</h2><p>No runtime dependencies, no accounts, no data upload, and no quantum-advantage claims.</p></div>
+      <div class="method-grid"><div class="equation"><span>MODEL</span><p>|ψ(x, θ)⟩ = U(x, θ)<sub>L</sub> ··· U(x, θ)<sub>1</sub> |00⟩</p><p>ŷ = sign ⟨ψ(x, θ)| Z₀ |ψ(x, θ)⟩</p></div><ol class="method-steps"><li><span>01</span><div><h3>Learn in the browser</h3><p>Statevector gates, exact parameter-shift gradients, nonlinear RBF control, and reproducible splits.</p></div></li><li><span>02</span><div><h3>Continue in Qiskit</h3><p>Export a real Jupyter notebook containing your data, circuit, parameters, and training loop.</p></div></li><li><span>03</span><div><h3>Share responsibly</h3><p>Share URLs capture configuration. JSON snapshots preserve metrics and parameters. CSV benchmarks expose every run.</p></div></li></ol><div class="limits"><h3>Reality check</h3><p>This is a noiseless, browser-based statevector simulator, not quantum hardware. Two qubits cannot establish speedup over classical ML.</p><p>The RBF baseline is deliberately strong: a small VQC losing to it is a useful result, not a marketing failure.</p><div class="resource-links"><a href="GUIDE.md">Educator guide</a><a href="CONTRIBUTING.md">Contribute</a><a href="LICENSE">MIT license</a><a href="https://github.com/arcgod-design/quant-a-thon">Source on GitHub ↗</a></div></div></div>
     </section>
   </main>
 
-  <footer><a class="brand" href="#top"><span class="brand-mark">Q</span>QBoundary</a><p>Quantum AI · Interactive visual tutorial · No runtime dependencies</p><a href="media/qboundary-demo.mp4">Demo recording ↗</a></footer>
+  <footer><a class="brand" href="#top"><span class="brand-mark">Q</span>QBoundary</a><p>Free, local-first quantum ML education · v2.0</p><div><a href="media/qboundary-demo.mp4">Video tour</a><a href="https://github.com/arcgod-design/quant-a-thon/issues">Report an issue ↗</a></div></footer>
+  <div id="toast" class="toast" role="status" hidden></div>
   <div id="demoOverlay" hidden aria-live="polite"><span id="demoChapter"></span><p id="demoText"></p></div>
 </body>
 </html>

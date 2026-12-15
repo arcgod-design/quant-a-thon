@@ -129,7 +129,7 @@ function classifierState(point, params, depth, encoding) {
     cnot(state, 1, 0);
     cnot(state, 0, 1);
   }
-  return z0(state);
+  return state;
 }
 
 export class VQC {
@@ -147,8 +147,31 @@ export class VQC {
     return this;
   }
 
-  expectation(point, encoding = 1) {
+  // Fresh amplitudes in |00>, |01>, |10>, |11> order (q0 is the low bit).
+  state(point, encoding = 1) {
     return classifierState(point, this.params, this.depth, encoding);
+  }
+
+  expectation(point, encoding = 1) {
+    return z0(this.state(point, encoding));
+  }
+
+  // Reduced rho: x=2 Re(rho01), y=-2 Im(rho01), z=rho00-rho11.
+  // Thus RY(+pi/2)|0> is +x, and a subsequent positive RZ rotates toward +y.
+  bloch(point, encoding = 1, qubit = 0) {
+    if (qubit !== 0 && qubit !== 1) throw new RangeError('qubit must be 0 or 1');
+    const { re, im } = this.state(point, encoding);
+    const bit = 1 << qubit;
+    let p0 = 0, p1 = 0, rho01re = 0, rho01im = 0;
+    for (let i = 0; i < re.length; i++) {
+      if (i & bit) continue;
+      const j = i | bit;
+      p0 += re[i] ** 2 + im[i] ** 2;
+      p1 += re[j] ** 2 + im[j] ** 2;
+      rho01re += re[i] * re[j] + im[i] * im[j];
+      rho01im += im[i] * re[j] - re[i] * im[j];
+    }
+    return { x: 2 * rho01re, y: -2 * rho01im, z: p0 - p1 };
   }
 
   evaluate(points, encoding = 1) {
@@ -225,6 +248,85 @@ export class ClassicalLinear {
   }
 }
 
+export class RBFKernelClassifier {
+  constructor(gamma = 2, lambda = 0.1) {
+    this.gamma = gamma;
+    this.lambda = lambda;
+    this.points = [];
+    this.alpha = new Float64Array(0);
+  }
+
+  fit(points) {
+    if (!Array.isArray(points) || points.length === 0) throw new RangeError('fit requires nonempty points');
+    const n = points.length;
+    const matrix = new Float64Array(n * n);
+    const alpha = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      matrix[i * n + i] = 1 + this.lambda;
+      alpha[i] = points[i].y ? 1 : -1;
+      for (let j = i + 1; j < n; j++) {
+        const dx = points[i].x[0] - points[j].x[0];
+        const dy = points[i].x[1] - points[j].x[1];
+        const kernel = Math.exp(-this.gamma * (dx * dx + dy * dy));
+        matrix[i * n + j] = matrix[j * n + i] = kernel;
+      }
+    }
+
+    for (let k = 0; k < n; k++) {
+      let pivot = k;
+      for (let i = k + 1; i < n; i++) {
+        if (Math.abs(matrix[i * n + k]) > Math.abs(matrix[pivot * n + k])) pivot = i;
+      }
+      const pivotValue = matrix[pivot * n + k];
+      if (!Number.isFinite(pivotValue) || Math.abs(pivotValue) < 1e-12) throw new Error('Singular kernel system');
+      if (pivot !== k) {
+        for (let j = 0; j < n; j++) {
+          [matrix[k * n + j], matrix[pivot * n + j]] = [matrix[pivot * n + j], matrix[k * n + j]];
+        }
+        [alpha[k], alpha[pivot]] = [alpha[pivot], alpha[k]];
+      }
+      for (let i = k + 1; i < n; i++) {
+        const factor = matrix[i * n + k] / matrix[k * n + k];
+        matrix[i * n + k] = 0;
+        for (let j = k + 1; j < n; j++) matrix[i * n + j] -= factor * matrix[k * n + j];
+        alpha[i] -= factor * alpha[k];
+      }
+    }
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = i + 1; j < n; j++) alpha[i] -= matrix[i * n + j] * alpha[j];
+      alpha[i] /= matrix[i * n + i];
+    }
+    this.points = points;
+    this.alpha = alpha;
+    return this;
+  }
+
+  decisionFunction(point) {
+    if (!this.alpha.length) throw new Error('fit must be called before prediction');
+    let score = 0;
+    for (let i = 0; i < this.points.length; i++) {
+      const dx = point.x[0] - this.points[i].x[0];
+      const dy = point.x[1] - this.points[i].x[1];
+      score += this.alpha[i] * Math.exp(-this.gamma * (dx * dx + dy * dy));
+    }
+    return score;
+  }
+
+  evaluate(points) {
+    const scores = new Array(points.length);
+    let loss = 0, correct = 0;
+    for (let i = 0; i < points.length; i++) {
+      const score = this.decisionFunction(points[i]);
+      const target = points[i].y ? 1 : -1;
+      scores[i] = score;
+      loss += (score - target) ** 2;
+      correct += (score >= 0 ? 1 : 0) === points[i].y;
+    }
+    const n = points.length || 1;
+    return { loss: loss / n, accuracy: correct / n, scores };
+  }
+}
+
 export function lossLandscape(model, points, p0 = 0, p1 = 1, resolution = 17, encoding = 1) {
   const original0 = model.params[p0], original1 = model.params[p1];
   const x = new Array(resolution), y = new Array(resolution), z = new Array(resolution);
@@ -262,11 +364,11 @@ function globalCircuit(qubits, depth, params) {
 
 // Separate from the two-qubit classifier: this samples fixed, input-independent
 // global circuits. The lab UI shows samples and depth with the resulting variances.
-export function plateauStudy({ maxQubits = 8, samples = 16, depth = 8 } = {}) {
+export function plateauStudy({ maxQubits = 8, samples = 16, depth = 8, seed = 0x5ca1e } = {}) {
   if (!Number.isInteger(samples) || samples < 1 || !Number.isInteger(depth) || depth < 1) {
     throw new RangeError('samples and depth must be positive integers');
   }
-  const random = prng(0x5ca1e);
+  const random = prng(seed);
   const results = [];
   for (const qubits of [2, 4, 6, 8]) {
     if (qubits > maxQubits) continue;
@@ -287,7 +389,54 @@ export function plateauStudy({ maxQubits = 8, samples = 16, depth = 8 } = {}) {
     mean /= samples;
     let variance = 0;
     for (const gradient of gradients) variance += (gradient - mean) ** 2;
-    results.push({ qubits, variance: variance / samples });
+    const populationVariance = variance / samples;
+    results.push({ qubits, variance: populationVariance, standardError: Math.sqrt(populationVariance / samples) });
   }
   return results;
+}
+
+export function runBenchmark({
+  kind = 'moons', seedStart = 1, count = 10, epochs = 60,
+  depth = 2, encoding = 1, learningRate = 0.15,
+  train: suppliedTrain = null, test: suppliedTest = null,
+} = {}) {
+  if (!Number.isInteger(count) || count < 1 || !Number.isInteger(epochs) || epochs < 1) {
+    throw new RangeError('count and epochs must be positive integers');
+  }
+  if ((suppliedTrain === null) !== (suppliedTest === null)) throw new Error('train and test must be supplied together');
+  const { train, test } = suppliedTrain ? { train: suppliedTrain, test: suppliedTest } : makeDataset(kind);
+  if (!train.length || !test.length) throw new Error('benchmark requires nonempty train and test sets');
+  const runs = [];
+  for (let i = 0; i < count; i++) {
+    const seed = seedStart + i;
+    const model = new VQC(depth, seed);
+    let result = model.evaluate(train, encoding);
+    for (let epoch = 0; epoch < epochs; epoch++) result = model.trainEpoch(train, learningRate, encoding);
+    runs.push({ seed, trainLoss: result.loss, testAccuracy: model.evaluate(test, encoding).accuracy });
+  }
+  return runs;
+}
+
+export function summarizeBenchmark(runs) {
+  if (!Array.isArray(runs) || runs.length === 0) throw new RangeError('runs must be a nonempty array');
+  const count = runs.length;
+  let accuracyMean = 0, lossMean = 0;
+  for (const run of runs) {
+    accuracyMean += run.testAccuracy;
+    lossMean += run.trainLoss;
+  }
+  accuracyMean /= count;
+  lossMean /= count;
+  let accuracyVariance = 0, lossVariance = 0;
+  for (const run of runs) {
+    accuracyVariance += (run.testAccuracy - accuracyMean) ** 2;
+    lossVariance += (run.trainLoss - lossMean) ** 2;
+  }
+  return {
+    count,
+    accuracyMean,
+    accuracyStd: Math.sqrt(accuracyVariance / count),
+    lossMean,
+    lossStd: Math.sqrt(lossVariance / count),
+  };
 }

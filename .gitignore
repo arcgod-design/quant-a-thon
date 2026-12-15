@@ -1,5 +1,8 @@
 node_modules/
 .agents/
+.venv/
+tools/
+*.zip
 .DS_Store
 
 # Test and coverage output

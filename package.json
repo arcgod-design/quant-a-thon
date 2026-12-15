@@ -1,18 +1,27 @@
 {
   "name": "qboundary",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "An interactive two-qubit variational quantum classifier laboratory for Quantum-Learn-A-Thon.",
+  "description": "A local-first quantum machine learning workbench with VQC training, state inspection, classical controls, and Qiskit export.",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test quantum.test.js",
+    "test": "node --test quantum.test.js data.test.js exporters.test.js",
+    "test:browser": "node scripts/smoke-test.mjs && node scripts/browser-test.mjs",
+    "test:a11y": "node scripts/accessibility-test.mjs",
+    "test:qiskit": "node scripts/verify-qiskit.mjs && python scripts/verify_notebook.py",
     "demo": "node scripts/record-demo.mjs"
   },
-  "keywords": ["quantum-computing", "vqc", "education", "visualization"],
+  "keywords": [
+    "quantum-computing",
+    "vqc",
+    "education",
+    "visualization"
+  ],
   "author": "Team quant",
   "license": "MIT",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/mcp": "^0.0.87",
     "playwright": "^1.66.0"
   }

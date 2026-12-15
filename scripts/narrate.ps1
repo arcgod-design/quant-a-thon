@@ -1,40 +1,39 @@
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-
 Add-Type -AssemblyName System.Speech
 
 $narration = @'
-Welcome to Q Boundary, where a small quantum model learns live. This is the actual website running locally, not slides. Its noiseless, two-qubit statevector V Q C evaluates gates and measurements directly in the browser.
+Welcome to Q Boundary two point zero, a free quantum machine learning workbench. This recording drives the real website. Every boundary, state, measurement, and benchmark is computed live in the browser.
 
-The problem is visual: separate two curved classes. Both models receive the same deterministic split of forty-eight training points and twenty-four held-out test points. Filled dots train; hollow dots test. Logistic regression uses only raw x-one and x-two, while the circuit uses nonlinear re-uploading features.
+The guided path turns the project into a short course. Four lessons connect linear limits, quantum feature maps, state inspection, and trainability. Learners can complete tasks in any order, and progress stays only in their browser.
 
-On the left, classical logistic regression draws one linear boundary in raw space. On the right, repeated encoding, trainable rotations, an x-one x-two interaction, and entangling C-NOT gates support a nonlinear boundary. The expectation of Z-zero determines the quantum prediction.
+The workbench now compares three models on the same data. Logistic regression draws a straight line. An R B F kernel ridge model provides a serious nonlinear classical control. The two-qubit variational circuit uses re-uploaded rotations, an x-one x-two interaction, trainable angles, and entangling C-NOT gates.
 
-Now I start the actual training run. Every epoch applies exact parameter-shift gradients, not finite differences, to update every trainable angle. The classical model trains beside it on identical data. Watch the epoch counter, loss, and decision fields change. These are live calculations, not canned animations.
+Start training and watch the actual optimization. Each epoch updates every variational angle using exact parameter-shift gradients. The classical linear model trains beside it. Filled points are training data; hollow points remain held out.
 
-The percentages are computed live from predictions on the twenty-four held-out points; they are not hardcoded. The comparison is about boundary shape and honest evaluation on one small problem. It is not a benchmark, and it does not claim quantum advantage.
+The held-out results are computed now, not inserted into the page. Notice the R B F result. A strong classical kernel can outperform this small quantum model. That honesty is essential: a nonlinear quantum boundary is not evidence of quantum advantage.
 
-Next, I change the experiment: concentric circles replace two moons, circuit depth increases, and the run resets before retraining. Dataset, depth, and encoding changes cannot silently reuse incompatible parameters. The new loss and scores again come from live evaluation, so the settings genuinely alter what you see.
+The state inspector goes beneath accuracy. At this probe coordinate, the four joint amplitudes produce basis probabilities and phases. Reduced Bloch vectors show each qubit separately, while purity reveals mixed reduced states. Entanglement can shorten both vectors even when the joint state remains pure.
 
-Below, resampling builds a two-parameter slice through the current V Q C loss surface. Its twenty-three by twenty-three grid performs a real training-set evaluation for every pixel. Only the first R-Y and R-Z angles vary; the other parameters remain fixed. Markers identify the grid minimum and current parameters.
+For reproducible work, export the experiment as J SON or download a Qiskit notebook. The notebook contains the current data, circuit, parameters, and exact training loop. It is a real notebook, verified with Qiskit, not an image of one.
 
-The plateau panel is separate from the two-qubit classifier. It samples sixteen depth-eight random global R-Y, R-Z circuits with an entangling ring at each qubit count. Parameter shift measures one randomly selected parameter for a local Z-zero cost. These finite samples are noisy. The trend does not prove that all circuits are barren.
+You can also import a small two-feature C S V. Validation, normalization, and the train-test split run locally. Nothing is uploaded. Custom data is deliberately excluded from configuration links, while J S O N export preserves it for intentional sharing.
 
-The method section exposes encoding, re-uploading, entanglement, mean-squared-error optimization, and held-out measurement. This is a classical, noiseless simulator. Two qubits cannot establish speedup, and Q Boundary makes no quantum-advantage claim. Its value is transparency: the circuit, objective, split, gradients, and limitations are visible.
+One initialization is not a reliable result. The benchmark trains ten independent V Q C initializations with an unchanged protocol. The chart shows the spread, mean, linear baseline, and R B F control. Export the individual runs to analyze them elsewhere.
 
-Run it yourself, inspect the math, and see the boundary. Source and demo repository: github.com/arcgod-design/quant-a-thon.
+The loss landscape is a two-parameter slice through the current model. Every pixel is a complete training-set evaluation. It shows local optimization geometry, not the full high-dimensional surface.
+
+The trainability study is separate. It samples random global circuits at two, four, six, and eight qubits. Change depth, sample count, or random seed. Error bars show standard error, but finite samples still cannot prove that every circuit has a barren plateau.
+
+Q Boundary works online or offline, supports dark and light themes, and keeps computation private. Its purpose is learning and reproducible experimentation. Continue with the educator guide, contribute on Git Hub, or export your next experiment to Qiskit.
 '@
 
 $wordCount = ($narration | Measure-Object -Word).Words
-if ($wordCount -lt 380 -or $wordCount -gt 430) {
-    throw "Narration must contain 380-430 words; found $wordCount."
-}
-
+if ($wordCount -lt 440 -or $wordCount -gt 530) { throw "Narration must contain 440-530 words; found $wordCount." }
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $mediaDirectory = Join-Path $projectRoot 'media'
 [void][System.IO.Directory]::CreateDirectory($mediaDirectory)
 $outputPath = Join-Path $mediaDirectory 'narration.wav'
-
 $synthesizer = New-Object System.Speech.Synthesis.SpeechSynthesizer
 try {
     $synthesizer.Rate = 0
@@ -42,8 +41,5 @@ try {
     $synthesizer.SetOutputToWaveFile($outputPath)
     $synthesizer.Speak($narration)
 }
-finally {
-    $synthesizer.Dispose()
-}
-
+finally { $synthesizer.Dispose() }
 Write-Host "Created $outputPath ($wordCount words, speech rate 0)."

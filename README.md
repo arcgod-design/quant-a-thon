@@ -1,153 +1,226 @@
 # QBoundary
 
-**See the boundary. Understand the circuit.**
+**Learn quantum machine learning by doing it.**
 
-QBoundary is an interactive, inspectable quantum-classification lab built for **Quantum-Learn-A-Thon · Track 01: Quantum AI** by **team quant**.
+QBoundary is a free, local-first quantum ML workbench for students, educators, and researchers who want to inspect a variational quantum classifier instead of treating it as a black box. Train circuits, bring your own data, compare meaningful classical controls, inspect quantum states, and continue the same experiment in Qiskit.
 
-- **Live app:** https://arcgod-design.github.io/quant-a-thon/
-- **Narrated demo:** [Watch the 182-second (3:02) walkthrough](media/qboundary-demo.mp4)
+- **Live workbench:** https://arcgod-design.github.io/quant-a-thon/
+- **Video tour:** [Watch the 3:40 narrated project demonstration](media/qboundary-demo.mp4)
+- **Educator guide:** [GUIDE.md](GUIDE.md)
 - **Source:** https://github.com/arcgod-design/quant-a-thon
-- **Submission writeup:** [KAGGLE.md](KAGGLE.md)
+- **License:** MIT · No runtime dependencies · No account required
 
-![QBoundary demo: live feature map, model comparison, loss landscape, and method](media/qboundary-preview.png)
+![QBoundary workbench comparing linear, RBF kernel, and quantum classifiers](media/workbench-desktop.png)
 
-## Why QBoundary
+## Why people use it
 
-Train a **real two-qubit variational quantum classifier (VQC)** in the browser, compare it with classical logistic regression on the same held-out data, and inspect the optimization physics behind the decision boundary. The site combines an interactive sandbox, a live loss landscape, and a separate barren-plateau experiment. All VQC inference and training run locally through an exact statevector simulator—there is no precomputed decision boundary or black-box quantum API.
+| Workflow | What QBoundary provides |
+|---|---|
+| Learn quantum ML | Four guided lessons covering linear limits, feature maps, quantum states, and trainability |
+| Experiment | Built-in moons, circles, and XOR datasets with configurable circuit and optimizer settings |
+| Use your own data | Local CSV import, validation, normalization, and deterministic train/test splitting |
+| Compare honestly | Logistic regression, nonlinear RBF kernel ridge, and a two-qubit VQC on the same split |
+| Understand the state | Joint amplitudes, probabilities, phases, reduced Bloch vectors, expectation values, and purity |
+| Reproduce results | Multi-seed benchmarks, exported run CSVs, configuration URLs, and JSON snapshots |
+| Continue elsewhere | A runnable Qiskit Jupyter notebook containing the current data, circuit, parameters, and training loop |
+| Teach anywhere | Offline operation, light/dark themes, keyboard controls, and an educator-ready lesson plan |
 
-## Quick tour
+## Quick start
 
-1. Open the [live app](https://arcgod-design.github.io/quant-a-thon/) or watch the [3:02 narrated simulation](media/qboundary-demo.mp4).
-2. In **Decision Lab**, keep the defaults—Two moons, depth 2, encoding 1.0, learning rate 0.15—and select **Start training**.
-3. Watch 60 epochs of training. Filled points are training data; open points are the untouched test set.
-4. Compare the quantum nonlinear boundary and held-out score with raw-feature logistic regression.
-5. Try circles or XOR, resample the two-parameter loss surface, and run the random-circuit gradient-variance study.
+### Use it now
 
-## Measured moons result
+Open the [live workbench](https://arcgod-design.github.io/quant-a-thon/) or **double-click `index.html`**. The committed offline bundle works through `file://`; there is nothing to install.
 
-A direct Node ES module run of `quantum.js` used **60 epochs, depth 2, encoding 1, learning rate 0.15, and VQC seed 7**. Both models performed full-batch updates on the same 48 training points. Losses below are training losses before epoch 1 and after epoch 60; accuracy is on the 24 held-out points after epoch 60.
+For a local HTTP server:
 
-| Model | Training objective | Initial loss | Final loss | Held-out accuracy |
-|---|---|---:|---:|---:|
-| VQC | Mean squared error | 1.103575 | 0.429329 | **91.6667% (22/24)** |
-| Logistic regression | Binary cross-entropy | 0.693147 | 0.386666 | **79.1667% (19/24)** |
-
-These are measured values from **one deterministic run**, rounded for display—not averages or claims of general quantum superiority. The two loss functions are different and should not be compared numerically with each other.
-
-## What it teaches
-
-- **Quantum feature encoding:** repeated rotation-based data uploading and an explicit feature-product term.
-- **Variational learning:** trainable rotations, entanglement, expectation-value readout, and gradient descent.
-- **Honest evaluation:** a fixed, class-balanced train/test split and a classical linear baseline.
-- **Optimization geometry:** loss landscapes and finite-sample barren-plateau behavior are separate, inspectable experiments.
-
-## Exact model and circuit
-
-For input `x = (x₁, x₂)`, encoding scale `s`, and depth `L`, the simulator starts at `|00⟩` and applies `L` data-re-uploading layers:
-
-```text
-|ψ(x, θ)⟩ = U_L(x, θ) ··· U_1(x, θ)|00⟩
-fθ(x) = ⟨ψ(x, θ)| Z₀ |ψ(x, θ)⟩ ∈ [-1, 1]
-prediction ŷ = 1 when fθ(x) ≥ 0, otherwise 0
-target t = 2y - 1
-MSE L(θ) = (1/N) Σᵢ (fθ(xᵢ) - tᵢ)²
+```sh
+python -m http.server 8000
 ```
 
-In layer `ℓ = 0, …, L-1`, the code applies, in order:
+Open **http://localhost:8000/**.
+
+### Your first experiment
+
+1. Select **Start guided lab** or open **Workbench** directly.
+2. Keep Two moons, depth 2, encoding 1.0, learning rate 0.15, seed 7, and 60 epochs.
+3. Select **Start training** and compare all three held-out scores.
+4. Click the quantum decision field or use its arrow keys to probe a coordinate.
+5. Open **State lab** to inspect amplitudes, Bloch vectors, and purity.
+6. Run a 10-seed benchmark before drawing conclusions.
+7. Download the Qiskit notebook to continue in Jupyter, Kaggle, or Colab.
+
+## Guided learning
+
+The 25-minute path contains four modules:
+
+1. **Why lines fail:** compare linear and nonlinear decision boundaries.
+2. **Feature maps:** change data re-uploading depth and encoding scale.
+3. **Inside the state:** connect amplitudes, reduced states, measurement, and purity.
+4. **When learning stalls:** inspect loss geometry and random-circuit gradient variance.
+
+Completion is stored in browser `localStorage` only. See [GUIDE.md](GUIDE.md) for learning objectives, a 60-minute extension, discussion prompts, and common misconceptions.
+
+## Bring your own CSV
+
+Accepted forms:
+
+```csv
+x1,x2,y
+-0.8,0.4,0
+0.7,-0.3,1
+```
+
+or `x0,x1,label`, or exactly three numeric columns without a header.
+
+- Quoted fields, escaped quotes, CRLF, and blank lines are supported.
+- Labels must be `0` or `1`; every feature must be finite.
+- Each class needs at least four points.
+- Imports are capped at **300 rows** so exact RBF fitting remains responsive.
+- Each feature is independently normalized to `[-1.2, 1.2]`.
+- Splitting is deterministic and stratified: approximately two-thirds train, one-third held-out, with at least one test point per class.
+- **Files never leave your device.** Custom data is not embedded in share URLs; export JSON to preserve it.
+
+## Models and mathematics
+
+### Two-qubit VQC
+
+Starting from `|00⟩`, each data-re-uploading layer applies:
 
 1. `RY(s·x₁)` on qubit 0 and `RY(s·x₂)` on qubit 1.
-2. `RZ(s·x₁x₂)` on **both** qubits.
-3. `RY(θ₄ℓ)`, then `RZ(θ₄ℓ₊₁)` on qubit 0; `RY(θ₄ℓ₊₂)`, then `RZ(θ₄ℓ₊₃)` on qubit 1.
-4. `CNOT(q₁ → q₀)`, then `CNOT(q₀ → q₁)`.
+2. `RZ(s·x₁x₂)` on both qubits.
+3. Trainable `RY` and `RZ` rotations on each qubit.
+4. `CNOT(q₁→q₀)`, then `CNOT(q₀→q₁)`.
 
-There are exactly `4L` trainable parameters (eight at the default depth of two). The statevector uses explicit complex amplitudes; `Z₀` is measured analytically from their probabilities.
-
-The classical baseline is logistic regression on only `x₁`, `x₂`, and a bias: `p(y=1|x) = σ(w₁x₁ + w₂x₂ + b)`, trained with binary cross-entropy and full-batch gradient descent.
-
-### Exact parameter-shift gradients
-
-For each trainable parameter, define `fᵢᵏ± = f(xᵢ; θ ± (π/2)eₖ)`. Because every trainable gate is a Pauli rotation:
+Depth `L` creates exactly `4L` trainable angles. Prediction is the sign of `⟨Z₀⟩`; training minimizes mean squared error with exact full-batch parameter-shift gradients:
 
 ```text
-∂fᵢ/∂θₖ = [fᵢᵏ⁺ - fᵢᵏ⁻] / 2
-
-∂L/∂θₖ = (2/N) Σᵢ (fᵢ - tᵢ) ∂fᵢ/∂θₖ
-       = (1/N)  Σᵢ (fᵢ - tᵢ)(fᵢᵏ⁺ - fᵢᵏ⁻)
-
-θₖ ← θₖ - η ∂L/∂θₖ
+∂L/∂θₖ = (1/N) Σᵢ (fθ(xᵢ) − tᵢ)
+                  [f(xᵢ; θ + πeₖ/2) − f(xᵢ; θ − πeₖ/2)]
 ```
 
-All gradients use the same pre-update parameters and exact shifted statevector evaluations—no finite differences and no measurement-shot approximation.
+### Classical controls
 
-## Datasets and reproducibility
+- **Logistic regression:** raw `x₁`, `x₂`, and bias, optimized with binary cross-entropy.
+- **RBF kernel ridge:** `K(x,x′)=exp(−γ‖x−x′‖²)`, fitted exactly with ridge regularization `λ=0.1`.
 
-The app procedurally generates **Two moons**, **Concentric circles**, and **XOR quadrants**. At the UI default, each dataset has 36 points per class (72 total), generated and shuffled deterministically. The first 24 points per class form the training set and the remaining 12 per class form the test set:
+The RBF model is deliberately included. A small VQC losing to a strong classical nonlinear model is useful information, not a result to hide.
 
-| Split | Class 0 | Class 1 | Total | Use |
-|---|---:|---:|---:|---|
-| Training | 24 | 24 | **48** | Every full-batch update |
-| Held-out test | 12 | 12 | **24** | Evaluation only |
+## State inspector
 
-The split is fixed across resets and model comparisons. VQC parameters are seeded with 7; the UI defaults are depth 2, encoding scale 1.0, learning rate 0.15, and 60 epochs.
+![Reduced Bloch vectors and joint state amplitudes](media/state-lab.png)
 
-## Optimization studies
+For any coordinate, QBoundary computes the actual final four-amplitude state in `|00⟩, |01⟩, |10⟩, |11⟩` order, with qubit 0 as the least-significant bit. It displays:
 
-- **Loss landscape:** a `23 × 23` grid over the first two trainable parameters, each varied from `−π` to `+π`; all other parameters stay at their current values. Every cell is a full training-set MSE evaluation.
-- **Barren plateaus:** a separate, input-independent global-circuit study over **2, 4, 6, and 8 qubits**, with **depth 8** and **16 random circuits per qubit count**. Each layer applies `RY` and `RZ` to every qubit followed by a CNOT ring. Angles are sampled uniformly from `[-π, π)` using seed `0x5ca1e`. One parameter per circuit is selected randomly, and its local `⟨Z₀⟩` gradient is evaluated by parameter shift. The study reports population variance over 16 gradients per count: **64 random circuits / 128 shifted statevector evaluations** in total. Finite samples illustrate a trend; they do not prove a universal plateau law.
+- basis probabilities and phases;
+- reduced Bloch coordinates for both qubits;
+- `⟨Z₀⟩` and the predicted class;
+- reduced-state purity `(1 + |r|²)/2`.
+
+A product state has unit-length reduced Bloch vectors. Entanglement can make reduced states mixed even while the joint two-qubit state remains pure.
+
+## Reproducibility, not cherry-picking
+
+The benchmark trains independent VQC initializations asynchronously on the same split and exports every run. Population standard deviation is shown explicitly.
+
+Measured defaults on Two moons with 60 epochs, depth 2, encoding 1, learning rate 0.15, and seed 7:
+
+| Result | Value |
+|---|---:|
+| Single-seed VQC held-out accuracy | **22/24 · 91.67%** |
+| Single-seed VQC final training MSE | **0.4293285268** |
+| Linear held-out accuracy | **19/24 · 79.17%** |
+| RBF held-out accuracy | **24/24 · 100%** |
+| Ten-seed VQC mean held-out accuracy | **85.8% ± 3.8 percentage points** |
+| Ten-seed VQC final training MSE | **0.463 ± 0.070** |
+
+These are deterministic runs on one small synthetic split, not broad benchmarks or evidence of quantum advantage. MSE and binary cross-entropy are different objectives and should not be compared numerically.
+
+## Export and share
+
+- **Copy share link:** captures `dataset`, `depth`, `encoding`, `lr`, `gamma`, `seed`, and `epochs` for built-in datasets.
+- **Export experiment:** downloads a `qboundary.experiment.v1` JSON snapshot containing configuration, current parameters, data, metrics, and loss history.
+- **Export runs CSV:** preserves every benchmark seed, held-out accuracy, and final training loss.
+- **Download Qiskit notebook:** creates a valid nbformat 4 notebook with no fabricated outputs.
+
+The notebook uses `QuantumCircuit` and `Statevector.from_instruction`, embeds the actual data and parameters, and implements the same circuit and parameter-shift training. The default untrained export was executed with **Qiskit 2.6.3** and matched JavaScript to a final MSE of **0.4293285267977063** and test accuracy **22/24**.
+
+## Optimization and trainability
+
+- **Loss landscape:** a `23×23` slice through the first two trainable parameters. Every pixel is a full training-set evaluation; all other parameters remain fixed.
+- **Random-circuit study:** 2, 4, 6, and 8 qubits with adjustable depth and 16/32/64 samples per count. New seeds resample the experiment.
+- **Measured uncertainty:** variance is plotted on a logarithmic axis with standard-error bars. Every sample measures one randomly selected parameter using parameter shift.
+
+This is an educational finite-sample study, not a theorem that every variational circuit has a barren plateau.
+
+## Development
+
+Requires Node.js 22+ for tooling. The website itself has no runtime dependencies.
+
+```sh
+npm ci
+npm test                 # 22 unit tests
+npm run build            # regenerate offline bundle
+npm run test:browser     # offline workflows + mobile + screenshots
+npm run test:a11y        # dark/light, desktop/mobile WCAG A/AA checks
+```
+
+Run browser tests locally with Google Chrome installed. In CI, install Playwright Chromium first:
+
+```sh
+npx playwright install chromium
+```
+
+Verify the Qiskit export with Python and Qiskit installed:
+
+```sh
+python -m venv .venv
+# Windows: .venv\Scripts\python -m pip install qiskit
+# Unix:    .venv/bin/python -m pip install qiskit
+node scripts/verify-qiskit.mjs
+# Windows: .venv\Scripts\python scripts\verify_notebook.py
+# Unix:    .venv/bin/python scripts/verify_notebook.py
+```
+
+After editing `app.js`, `quantum.js`, `data.js`, `exporters.js`, or `visuals.js`, run `npm run build`. Do not edit the generated bundle directly.
+
+### Project structure
+
+```text
+index.html                 Product and learning surfaces
+styles.css                 Responsive dark/light design system
+app.js                     Workbench state, workflows, controls, and plots
+quantum.js                 Statevector VQC, baselines, landscapes, benchmarks
+quantum.test.js            Quantum and classical engine tests
+data.js / data.test.js     CSV validation, normalization, deterministic splits
+exporters.js               JSON snapshots and Qiskit notebook generation
+exporters.test.js          Export integrity tests
+visuals.js                 Bloch spheres and benchmark rendering
+qboundary.bundle.js        Generated offline browser bundle
+scripts/                   Build, browser, accessibility, Qiskit, and video checks
+media/                     Video and real application screenshots
+.github/workflows/         Unit, build, browser, accessibility, Qiskit CI
+GUIDE.md                   Educator lesson plans
+CONTRIBUTING.md            Development and contribution guide
+```
+
+## Record the video
+
+With Google Chrome, FFmpeg, and Windows System.Speech available:
+
+```powershell
+npm ci
+npx playwright install ffmpeg
+npm run demo
+```
+
+The recorder drives the real application, captures its canvas visualizations and downloads, adds narration, and writes `media/qboundary-demo.mp4`.
 
 ## Limitations
 
-This is a **noiseless, exact statevector simulator**, not quantum hardware. It includes neither device noise nor sampling noise, and the classifier uses only two qubits. One deterministic split and one small linear baseline cannot establish quantum advantage, speedup, or statistical generalization. QBoundary is an educational and reproducibility tool, not a claim that quantum models outperform classical ML.
+QBoundary is a **noiseless statevector simulator**, not quantum hardware. It does not model device noise or finite-shot sampling. Two qubits, small datasets, and a few train/test splits cannot demonstrate computational speedup, statistical generalization, or quantum advantage. The RBF baseline is exact and may outperform the VQC. That honesty is part of the product.
 
-## Run locally
+## Contribute and deploy
 
-**Double-click `index.html` to run offline.** The committed `qboundary.bundle.js` works through `file://`; no install, server, or browser runtime dependency is required.
+Read [CONTRIBUTING.md](CONTRIBUTING.md). GitHub Pages serves the `main` branch root without a build command. The offline bundle is committed so direct file downloads remain useful.
 
-Alternatively, serve the folder with `python -m http.server 8000` and open **http://localhost:8000/**. After editing `app.js` or `quantum.js`, regenerate the offline bundle with `npm run build`.
-
-## Tests
-
-With the package test script configured as `node --test quantum.test.js`, run:
-
-```sh
-npm test
-```
-
-The direct equivalent is `node --test quantum.test.js`. The six tests cover deterministic datasets and splits, gate/readout behavior, the classical XOR limitation, VQC learning, loss-landscape parameter restoration, and finite plateau-study outputs. The direct command passed **6/6 tests** during documentation preparation.
-
-## Record the browser demo
-
-From PowerShell in the project root:
-
-```powershell
-npm install
-npx playwright install ffmpeg
-node scripts/record-demo.mjs
-```
-
-The recorder uses installed Google Chrome, Playwright's video helper, Windows narration, and FFmpeg. Its source is `scripts/record-demo.mjs`; the narrated deliverable is `media/qboundary-demo.mp4`. Run `node scripts/smoke-test.mjs` to verify offline training in Chrome.
-
-## Project structure
-
-```text
-.
-├── index.html                  # Accessible single-page laboratory
-├── styles.css                  # Responsive visual design
-├── app.js                      # Canvas rendering, controls, training loop, demo hooks
-├── quantum.js                  # Statevector gates, VQC, baseline, datasets, studies
-├── quantum.test.js             # Node test suite
-├── scripts/
-│   └── record-demo.mjs          # Playwright browser-recording workflow
-├── media/
-│   └── qboundary-demo.mp4       # 182-second narrated demo
-├── package.json / package-lock.json
-├── README.md / KAGGLE.md
-├── SUBMISSION_CHECKLIST.md
-└── .gitignore
-```
-
-## Deploy with GitHub Pages
-
-1. Publish the source and demo to the `main` branch of https://github.com/arcgod-design/quant-a-thon.
-2. In **Settings → Pages**, choose **Deploy from a branch**, then **main** and **/(root)**. No build command is needed.
-3. Open and verify **https://arcgod-design.github.io/quant-a-thon/**, including the relative video link and all interactive experiments.
+Released under the [MIT License](LICENSE).
